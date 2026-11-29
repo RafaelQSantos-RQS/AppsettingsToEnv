@@ -4,15 +4,16 @@
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <name>Appsettings To Env</name>
-  <summary>Convert appsettings.json to environment variables for Docker</summary>
+  <summary>Convert appsettings.json to environment variables and back</summary>
   <description>
-    <p>Convert appsettings.json (.NET configuration) into environment variables in KEY=value format, ready for Docker containers.</p>
-    <p>Nested keys use __ as separator, arrays are indexed (Key__0, Key__1, ...), and null values are ignored.</p>
-    <p>Features: real-time conversion, clipboard copy, save as .env, load from file, light and dark themes.</p>
+    <p>Convert appsettings.json (.NET configuration) into environment variables in KEY=value format, ready for Docker containers, and back again.</p>
+    <p>Nested keys use __ as separator, arrays are indexed (Key__0, Key__1, ...), and null values are ignored. The reverse direction rebuilds nested JSON and infers booleans and numbers.</p>
+    <p>Features: real-time conversion in both directions, clipboard copy, save as .env or .json, load from file.</p>
   </description>
   <launchable type="desktop-id">appsettingstoenv.desktop</launchable>
   <url type="homepage">https://github.com/RafaelQSantos-RQS/AppsettingsToEnv</url>
   <releases>
+    <release version="1.0.0" date="2026-11-28"/>
     <release version="0.0.3" date="2026-11-11"/>
     <release version="0.0.2" date="2026-08-05"/>
     <release version="0.0.1" date="2026-08-05"/>
