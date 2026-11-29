@@ -1,7 +1,7 @@
 # ui/app Specification
 
 ## Purpose
-Provides the desktop GUI for real-time JSON-to-ENV conversion with a two-pane layout, theme system, and about dialog.
+Provides the desktop GUI for real-time JSON-to-ENV conversion with a two-pane layout and about dialog.
 
 ## Requirements
 
