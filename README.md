@@ -5,7 +5,7 @@
 
 Converts `appsettings.json` (.NET configuration) into environment variables in `KEY=value` format, ready for Docker containers.
 
-<!-- TODO: Add screenshots here (light theme, dark theme, error state) -->
+<!-- TODO: Add screenshots here (normal state, error state) -->
 
 ## Installation
 
@@ -38,13 +38,12 @@ _(Coming soon — build from the Flatpak manifest in `packaging/`.)_
 
 ## Usage
 
-Paste the JSON into the left panel — the conversion happens in real time on the right panel. Then copy the result.
+Paste JSON or ENV into the left panel — the direction is detected automatically (`{`/`[` means JSON, anything else means ENV) and the result appears in real time on the right panel. Then copy the result.
 
-- **Upload** — loads a `.json` file to replace the left panel content
+- **Load file** — opens one dialog for `.json`, `.env` and `.txt`; the direction follows the content
 - **Clear** — empties both panels
 - **Copy** — copies the result to the clipboard
-- **Save as .env** — saves the result to a `.env` file
-- **Theme** — toggles between light and dark themes
+- **Save** — saves as `.env`, or as `appsettings.json` in reverse mode
 
 ## Conversion rules
 
@@ -59,21 +58,23 @@ Follows the Microsoft convention for configuration via environment variables:
 - Nested keys use `__` as separator
 - Arrays are indexed (`Key__0`, `Key__1`, ...)
 - `null` values are ignored
-- Invalid JSON shows the parser error in the right panel
+- Invalid input shows the error next to the input, never as conversion output
 - Line breaks and tabs in values are escaped (`\n`, `\r`, `\t`) to keep one entry per line
+
+In reverse mode, `__` rebuilds nested objects, contiguous indices rebuild arrays, `true`/`false` and numbers are inferred, other values stay strings, and escape sequences remain literal text. Blank lines, `#` comments, `export ` prefixes and matching quotes are accepted.
 
 ## Build from source
 
 ### Prerequisites
 
 - [Rust](https://www.rust-lang.org/tools/install) (edition 2024)
-- System libraries for Slint: `libx11-dev`, `libxkbcommon-dev`, `libwayland-dev`, `libgl-dev`
+- System libraries for iced: `libx11-dev`, `libxkbcommon-dev`, `libwayland-dev`, `libgl-dev`, `libfontconfig1-dev`
 - `pkg-config` (for build scripts)
 
 On Debian/Ubuntu:
 
 ```bash
-sudo apt install pkg-config libx11-dev libxkbcommon-dev libwayland-dev libgl-dev
+sudo apt install pkg-config libx11-dev libxkbcommon-dev libwayland-dev libgl-dev libfontconfig1-dev
 ```
 
 ### Build and run
@@ -90,12 +91,12 @@ cargo test
 
 ## Stack
 
-- **Rust** with [Slint](https://slint.dev) (desktop UI)
+- **Rust** with [iced](https://iced.rs) (desktop UI)
 - **serde_json** (parse), **arboard** (clipboard), **rfd** (file picker)
 
 ## Troubleshooting
 
-**Slint build fails with "cannot find -lX11"**
+**Build fails with "cannot find -lX11"**
 
 Install the X11 development library:
 

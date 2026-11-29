@@ -7,7 +7,7 @@ Thanks for wanting to contribute! This project is small on purpose — please ke
 ### Prerequisites
 
 - [Rust](https://www.rust-lang.org/tools/install) (edition 2024)
-- System libraries for Slint: `libx11-dev`, `libxkbcommon-dev`, `libwayland-dev`, `libgl-dev`
+- System libraries for iced: `libx11-dev`, `libxkbcommon-dev`, `libwayland-dev`, `libgl-dev`, `libfontconfig1-dev`
 - `pkg-config`
 
 On Debian/Ubuntu:
