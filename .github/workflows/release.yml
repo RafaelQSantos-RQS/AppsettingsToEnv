@@ -4,6 +4,10 @@ on:
   push:
     tags: ['v*.*.*']
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-22.04
@@ -11,6 +15,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install system dependencies
         env:
@@ -26,12 +32,32 @@ jobs:
           deb http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse
           EOF
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev libfontconfig1-dev
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev libfontconfig1-dev \
+            appstream desktop-file-utils libfuse2
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Check tag version against Cargo.toml
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME#v}"
+          CARGO_VERSION="$(cargo metadata --no-deps --format-version 1 \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')"
+          if [ "$TAG" != "$CARGO_VERSION" ]; then
+            echo "Tag v$TAG does not match Cargo.toml $CARGO_VERSION" >&2
+            exit 1
+          fi
+          echo "VERSION=$TAG" >> "$GITHUB_ENV"
+
+      - name: Validate packaging metadata
+        run: |
+          desktop-file-validate packaging/appsettingstoenv.desktop
+          appstreamcli validate --no-net packaging/appsettingstoenv.metainfo.xml
 
       - name: Build release
         run: cargo build --release
@@ -46,7 +72,6 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get install -y libfuse2
           sudo wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O /usr/local/bin/appimagetool
           sudo chmod +x /usr/local/bin/appimagetool
 
@@ -59,6 +84,13 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: cargo appimage
+
+      - name: Check release artifacts exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls target/debian/*.deb
+          ls target/appimage/*.AppImage
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

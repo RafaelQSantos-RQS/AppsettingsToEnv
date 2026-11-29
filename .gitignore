@@ -29,9 +29,8 @@ target
 
 .agents/
 
-# Ferramenta local de verificacao (slint-viewer) e lockfile de skills
+# Lockfile de skills
 
-/slint-viewer
 skills-lock.json
 
 /libs/
